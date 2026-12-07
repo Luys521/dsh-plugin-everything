@@ -12,8 +12,10 @@ jobs:
     # project, so an Ubuntu runner fails at `npm install` with EBADPLATFORM.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # v4 of both actions still declared a Node 20 runtime, which GitHub now
+      # force-runs on Node 24 and reports as a deprecation warning on every run.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install dev dependencies
