@@ -61,7 +61,11 @@ if (!(await exists(pkg.dsh?.bundle?.patch ?? ''))) fail('dsh.bundle.patch points
 if (!pkg.files?.includes('index.js')) fail('files should include index.js')
 if (!pkg.files?.includes('index.d.ts')) fail('files should include index.d.ts')
 if (!pkg.files?.includes('README.zh.md')) fail('files should include README.zh.md')
+if (!pkg.engines?.dsh) fail('engines.dsh should declare the supported DSH range')
 if (!pkg.peerDependencies?.['@deepseek-ai/dsh-tools']) fail('peerDependencies should declare @deepseek-ai/dsh-tools')
+if (pkg.peerDependencies?.['@deepseek-ai/dsh-tools'] !== pkg.engines?.dsh) {
+  fail('engines.dsh and the @deepseek-ai/dsh-tools peer range should agree')
+}
 
 // 4. Locale files carry the keys the settings list reads.
 for (const locale of ['en', 'zh']) {

@@ -102,14 +102,19 @@ Start with `everything_status`.
 
 ## Compatibility
 
-The plugin needs a host providing `@deepseek-ai/dsh-tools`. Its peer range is `^0.0.1-rc.1 || ^0.1.5-rc.2`:
+Compatibility is declared with `engines.dsh`:
 
-- `0.1.5-rc.2` — verified locally: all three `defineTool` definitions, the `register` signature and the output schemas are accepted;
-- `0.0.1-rc.1` — what npm's `latest` points at, so the version a plain `npm i @deepseek-ai/dsh-tools` installs.
+```json
+"engines": {
+  "dsh": "^0.3.0-rc.2"
+}
+```
 
-Why an enumeration rather than one range: semver only lets a prerelease satisfy a range carrying a prerelease on the *same* `major.minor.patch`, so `^0.1.5-rc.2` never covers `0.2.x`. Every verified host line has to be listed separately.
+DSH and the plugin manager read `engines.dsh` first, and that range alone decides whether the bundle may be installed and loaded; a host outside it is refused with `incompatible-version`. The `@deepseek-ai/dsh-tools` peer dependency carries the same range — it is the host package the plugin imports at runtime.
 
-`npm run check:peers` resolves the registry's dist-tags and fails when `latest` falls outside the range; `next` / `alpha` only warn — an unverified line is not claimed as supported. CI runs it on every push.
+Verified on `0.3.0-rc.2`: the bundle installs, the plugin loads, and all three tools register. `^0.3.0-rc.2` covers `0.3.0-rc.2`, later `0.3.x` releases and the `0.3.0` final. Compatibility with earlier DSH lines (`0.0.1-rc.1`, `0.1.5-rc.2`) is no longer claimed.
+
+`npm run check:peers` resolves the `@deepseek-ai/dsh` dist-tags and fails when `latest` falls outside `engines.dsh`; other tags (such as `next` / `alpha`) only warn. CI runs it on every push.
 
 ## Dependencies and acknowledgements
 
@@ -137,8 +142,8 @@ This plugin contains no Everything code or binaries. It calls the Everything and
 
 ```sh
 npm install
-npm run check        # syntax, manifest, peer range
-npm run check:peers  # peer range against the registry's latest / next only
+npm run check        # syntax, manifest, host range
+npm run check:peers  # engines.dsh against the @deepseek-ai/dsh dist-tags
 ```
 
 There is no build step: `index.js` is the shipped artifact, loaded by DSH as ESM.

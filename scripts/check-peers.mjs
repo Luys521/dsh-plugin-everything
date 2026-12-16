@@ -1,22 +1,22 @@
-// Keep the declared peer range honest against what npm actually publishes.
+// Keep the declared host range honest against what DSH actually publishes.
 //
-// DSH's plugin API is prerelease-versioned, and semver only lets a prerelease
-// satisfy a range carrying a prerelease on the same major.minor.patch. A range
-// pinned to one host line therefore stops matching the next one, silently. This
-// check requires `latest` (what a plain install resolves to) to stay inside the
-// range, and reports the other dist-tags as information rather than failing on
-// lines the plugin has not been verified against.
+// DSH decides plugin compatibility from engines.dsh first, and the host is
+// prerelease-versioned. Semver only lets a prerelease satisfy a range carrying
+// a prerelease on the same major.minor.patch, so a range pinned to one host
+// line stops matching the next one silently. This check requires `latest` to
+// stay inside engines.dsh and reports the other dist-tags as information
+// rather than failing on lines the plugin has not been verified against.
 import { readFile } from 'node:fs/promises'
 import semver from 'semver'
 
-const HOST = '@deepseek-ai/dsh-tools'
+const HOST = '@deepseek-ai/dsh'
 const registry = `https://registry.npmjs.org/${HOST.replace('/', '%2f')}`
 const offline = process.argv.includes('--offline')
 
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-const range = pkg.peerDependencies?.[HOST]
+const range = pkg.engines?.dsh
 if (!range) {
-  console.error(`no peerDependencies entry for ${HOST}`)
+  console.error('no engines.dsh range in package.json')
   process.exit(1)
 }
 
@@ -45,11 +45,11 @@ for (const [tag, version] of tags) {
   const covered = semver.satisfies(version, range, { includePrerelease: true })
   const required = tag === 'latest'
   const state = covered ? 'ok  ' : required ? 'FAIL' : 'warn'
-  console.log(`${state} ${HOST}@${version} (${tag}) against ${range}`)
+  console.log(`${state} ${HOST}@${version} (${tag}) against engines.dsh ${range}`)
   if (!covered && required) failures += 1
 }
 
 if (failures > 0) {
-  console.error(`\nlatest is outside ${range}. Widen peerDependencies before releasing.`)
+  console.error(`\nlatest is outside engines.dsh ${range}. Widen engines.dsh before releasing.`)
   process.exit(1)
 }

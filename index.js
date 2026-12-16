@@ -237,7 +237,7 @@ export function apply(ctx, config) {
       const results = await runEs(settings, argv, exec.signal)
       return { results, count: results.length }
     },
-  }), { name: 'everything_find' }))
+  })))
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'everything_content',
@@ -302,7 +302,7 @@ export function apply(ctx, config) {
       const results = await runEs(settings, argv, exec.signal)
       return { results, count: results.length }
     },
-  }), { name: 'everything_content' }))
+  })))
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'everything_status',
@@ -346,5 +346,5 @@ export function apply(ctx, config) {
         }
       }
     },
-  }), { name: 'everything_status' }))
+  })))
 }

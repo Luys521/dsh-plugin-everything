@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-everything",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Search the local machine through the Everything index: instant filename lookup and content search over the indexed volumes.",
   "repository": {
     "type": "git",
@@ -47,7 +47,8 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.2"
   },
   "os": [
     "win32"
@@ -58,7 +59,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "^0.0.1-rc.1 || ^0.1.5-rc.2"
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2"
   },
   "devDependencies": {
     "semver": "^7.6.0"

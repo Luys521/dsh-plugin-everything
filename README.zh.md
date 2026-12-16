@@ -102,14 +102,19 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 ## 兼容性
 
-需要宿主提供 `@deepseek-ai/dsh-tools`，插件的 peer 范围是 `^0.0.1-rc.1 || ^0.1.5-rc.2`：
+兼容性由 `engines.dsh` 声明：
 
-- `0.1.5-rc.2` —— 本机实测，三个工具的 `defineTool` 定义、`register` 签名、输出 schema 全部被接受；
-- `0.0.1-rc.1` —— npm 上 `latest` 指向的版本，`npm i @deepseek-ai/dsh-tools` 默认拿到的就是它。
+```json
+"engines": {
+  "dsh": "^0.3.0-rc.2"
+}
+```
 
-为什么是枚举而不是单一范围：semver 规定**预发布版本只能被含同一 `major.minor.patch` 预发布号的范围满足**，所以 `^0.1.5-rc.2` 覆盖不到 `0.2.x`，每条已验证的宿主线都得单列。
+DSH 与插件管理器先读 `engines.dsh`，以这一个范围决定是否允许安装和加载；宿主版本不在范围内时会以 `incompatible-version` 拒绝。`@deepseek-ai/dsh-tools` 这个 peer 依赖声明同一范围，它是插件在运行期从宿主导入的包。
 
-`npm run check:peers` 会解析 registry 的 dist-tags 校验：`latest` 落在范围外直接失败，`next` / `alpha` 只告警——未验证的线不冒充支持。CI 每次推送都跑。
+已在 `0.3.0-rc.2` 上实测：本组合包可安装、插件可加载，三个工具全部注册成功。`^0.3.0-rc.2` 覆盖 `0.3.0-rc.2`、后续 `0.3.x` 以及 `0.3.0` 正式版；不再声明支持更早的 DSH 线（`0.0.1-rc.1`、`0.1.5-rc.2`）。
+
+`npm run check:peers` 解析 `@deepseek-ai/dsh` 的 dist-tags 校验：`latest` 落在 `engines.dsh` 之外直接失败，其余标签（如 `next` / `alpha`）只告警。CI 每次推送都跑。
 
 ## 依赖与致谢
 
@@ -137,8 +142,8 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 ```sh
 npm install
-npm run check        # 语法 + 清单 + peer 范围
-npm run check:peers  # 只校验 peer 范围是否覆盖 registry 上的 latest / next
+npm run check        # 语法 + 清单 + 宿主范围
+npm run check:peers  # 用 @deepseek-ai/dsh 的 dist-tags 校验 engines.dsh
 ```
 
 插件没有构建步骤：`index.js` 就是发布产物，直接由 DSH 以 ESM 加载。
