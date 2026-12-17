@@ -22,11 +22,11 @@ Everything's index already covers the disk and answers in milliseconds. Searchin
 | `everything_find` | Finds files and folders by name, path, extension, size, date, or attributes | First choice whenever a file must be located — do not recurse |
 | `everything_content` | Searches file bodies; reads inside Word, PDF and Excel through the system IFilters, falling back to plain text when no IFilter exists | When you need to know *which file* mentions something, not the matching lines |
 | `everything_status` | Reports whether the index is reachable and how many entries it holds | Run it first when either tool above fails |
-| `everything_usage` | Reports local call statistics for the three Everything tools: counts, successes and failures, durations, recent calls | When the user asks how often the plugin is used, or when diagnosing it |
+| `everything_usage` | Reports local search statistics: a last-7-days overview, call and hit rates per search tool, current Everything settings, and the 20 most recent search calls | When the user asks about usage, or when diagnosing this plugin |
 
 `everything_content` answers only which files contain the text; it returns no line numbers. To see the matching lines, follow up with `grep` or `read`.
 
-`everything_usage` is read-only and counts only the three Everything tools above; it does not count itself.
+`everything_usage` is read-only. It counts the two Everything search tools above and other active search-related tools (such as `glob`, `grep`, `web_search` and `search_context`); `everything_status` is not counted in search statistics, and `everything_usage` does not count itself. The totals accumulate locally and are never added to the conversation context automatically.
 
 ## Install
 
@@ -66,13 +66,27 @@ Add this to DSH's `cordis.patch.yml`:
 
 ### Usage statistics
 
-Each call to `everything_find`, `everything_content` or `everything_status` is recorded locally with its time, success or failure, and duration. No query text, arguments, paths or result content are stored.
+The plugin records search calls locally so you can look back at which searches actually helped. Open DSH **Settings** and choose **Everything usage** in the left sidebar, or call the read-only `everything_usage` tool in a conversation, to see the same record.
 
-`everything_usage` returns totals for all three tools, a per-tool breakdown and the 20 most recent calls (newest first). The record lives in DSH's state directory, not in the conversation: nothing is added to the model's context automatically, and only asking for `everything_usage` puts its report into the dialogue. The tool definition itself, like every registered tool, is part of the prompt's tool list.
+The Settings page has four sections:
 
-The default file is `%DSH_HOME%\state\dsh-plugin-everything\usage.json`; with `DSH_HOME` unset it is `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`. Set `usageFile` in the config to use another path, or delete the file to reset the record. Recording is best-effort: an unwritable statistics file never prevents a search from running.
+- **Everything usage overview**: sums **only Everything's own two search tools** (`everything_find` and `everything_content`) over the **last 7 local calendar days** (including today): calls, calls with results, empty calls and average duration. Other search tools and older calls do not appear in these four cards.
+- **Everything settings**: a read-only view of the indexed volumes, content-indexing state, indexed file types, included folders and excluded folders from `%APPDATA%\Everything\Everything.ini`, read directly from that file.
+- **Search statistics**: one row per search-related tool currently available in DSH, with **tool name, description, call share and hit rate**. Rows come from the live registry, so adding or removing search tools changes the row count automatically. Tools with no calls are listed with `0.0%` / `—`.
+- **Search log**: the 20 most recent search calls (newest first), with time, tool, outcome and duration, plus each call's keyword (at most 120 characters), path and filters (at most 240 characters), returned count and hit file types. **Full result paths and file content are not stored.**
 
-You do not need to ask the Agent to see the numbers: open DSH **Settings** and choose **Everything usage** in the left sidebar. The page shows totals, the per-tool breakdown and the 20 most recent calls from the same record. It refreshes every 3 seconds and has a Refresh button. The page only reads a local endpoint; it does not call the model or add anything to the conversation context.
+How to read the numbers:
+
+- Call share = calls to that tool ÷ all calls to the currently listed search tools. Hit rate = calls with results ÷ calls to that tool. With zero calls the hit rate is shown as `—`.
+- Search calls cover `everything_find`, `everything_content` and other active search-related tools such as `glob`, `grep`, `web_search` and `search_context`. `everything_status` is not counted as a search; `everything_usage` does not count itself.
+- The Everything usage overview counts only `everything_find` and `everything_content`. Other search tools still appear in Search statistics and the Search log, but they do not enter its four cards or its average duration.
+- A search outcome is with results, empty, incomplete or legacy unclassified. Legacy records only count toward the number of calls and are not force-classified; records left by 1.3.0 and earlier migrate this way.
+- Hit counts are results **actually returned** by the tool, bounded by `maxResults`, `limit` and similar caps. They are not all matching entries in the index. The extensions of returned files are counted into that call's hit file types; one call can list several types. A returned file with no extension is recorded as **no extension**.
+- The Everything usage overview average duration = summed duration of Everything's own search calls over those 7 days ÷ those calls (rounded). The record is aggregated locally per day, so call count is not a measure of how useful the Agent found a result, and it says nothing about other search tools.
+
+`everything_usage` returns the same record as a structured summary: the 7-day Everything usage overview, all-time totals, the by-call-type breakdown, cumulative totals by returned file type, status checks, the search-tool list, the read-only Everything settings and the 20 most recent log entries. The record lives in DSH's state directory, not in the conversation: nothing is added to the model's context automatically, and only asking for `everything_usage` puts its report into the dialogue. The tool definition itself, like every registered tool, is part of the prompt's tool list.
+
+The default file is `%DSH_HOME%\state\dsh-plugin-everything\usage.json`; with `DSH_HOME` unset it is `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`. Set `usageFile` in the config to use another path, or delete the file to reset the record. Recording is best-effort: an unwritable statistics file never prevents a search from running. The page refreshes every 3 seconds while visible and has a Refresh button. It only reads a local endpoint; it does not call the model or add anything to the conversation context.
 
 ### Content indexing (Everything side, optional)
 

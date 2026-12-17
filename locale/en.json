@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Everything search",
-    "description": "Searches the local machine through the Everything index: instant filename and path lookup, content search that also reaches Word and PDF text, and local call statistics for its tools, viewable in DSH Settings.",
+    "description": "Searches the local machine through the Everything index: instant filename and path lookup, content search that also reaches Word and PDF text; DSH Settings shows a last-7-days Everything usage overview (Everything's own searches only), call and hit rates per search tool, Everything settings and recent search calls.",
     "detail": "docs/DETAIL.md"
   }
 }

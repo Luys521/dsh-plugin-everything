@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Everything 搜索",
-    "description": "通过 Everything 索引搜索本机文件：按文件名和路径瞬时定位，搜索文件正文（包括 Word 与 PDF 里的文字），并记录本插件工具在本机的调用统计，可在设置页查看。",
+    "description": "通过 Everything 索引搜索本机文件：按文件名和路径瞬时定位，搜索文件正文（包括 Word 与 PDF 里的文字）；设置页可查看最近 7 天 Everything使用概览（仅统计 Everything 自己的搜索）、各搜索工具的调用与命中、Everything设定和最近搜索日志。",
     "detail": "docs/DETAIL.md"
   }
 }

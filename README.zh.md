@@ -22,11 +22,11 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 | `everything_find` | 按文件名、路径、扩展名、大小、日期、属性查找文件与文件夹 | 需要定位某个文件时优先用它，不要递归目录 |
 | `everything_content` | 搜索文件正文；经系统 IFilter 可读 Word、PDF、Excel 的文字，无对应 IFilter 则按纯文本兜底 | 需要知道「哪个文件里有这个词」，不关心行号 |
 | `everything_status` | 检查索引是否可达、索引了多少条目 | 前两个工具报错时先跑它 |
-| `everything_usage` | 查看本插件三个 Everything 工具的本地调用统计：次数、成功与失败、耗时、最近调用 | 用户问到使用情况，或排查这个插件时 |
+| `everything_usage` | 查看本机搜索工具的调用统计：最近 7 天 Everything使用概览、各工具的调用率与命中率、Everything设定、最近 20 条搜索日志 | 用户问到使用情况，或排查这个插件时 |
 
 `everything_content` 只回答「哪个文件包含」，不返回行号；需要匹配的具体行，仍要用 `grep` 或 `read`。
 
-`everything_usage` 是只读工具，只统计上面三个 Everything 工具，不统计自己。
+`everything_usage` 是只读工具，统计上面两个 Everything 搜索工具及当前可用的其他搜索相关工具（如 `glob`、`grep`、`web_search`、`search_context`）；其中概览只统计 Everything 自己的两个搜索工具。`everything_status` 不计入搜索统计，`everything_usage` 不统计自己。统计在本地长期累计，不进入对话上下文。
 
 ## 安装
 
@@ -66,13 +66,27 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 ### 使用统计
 
-每次调用 `everything_find`、`everything_content` 或 `everything_status`，都会在本地记下时间、成功或失败与耗时；**不记录查询词、参数、路径或结果内容**。
+插件在本地记录搜索调用，方便以后回看哪些搜索真正帮上了忙。打开 DSH 的**设置**，点击左侧的 **Everything 统计**，或者在对话里调用只读工具 `everything_usage`，都能看到这份记录。
 
-`everything_usage` 返回三个工具的合计、按工具汇总，以及最近 20 次调用（新的在前）。统计保存在 DSH 的状态目录，不属于对话历史，也不会自动写入模型上下文；只有调用 `everything_usage` 时，返回的报告才进入这次对话。工具定义本身与其他工具一样，会在每次请求的工具列表里占少量固定提示词。
+设置页有四个区：
 
-默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`；未设置 `DSH_HOME` 时使用 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`。可在配置里用 `usageFile` 改到其他位置，删除该文件即清零。统计写入是尽力而为的：文件无法写入时，搜索工具照常工作。
+- **Everything使用概览**：只汇总**最近 7 个本地自然日**（含今天）内 **Everything 自己的两个搜索工具**（`everything_find`、`everything_content`）的调用次数、有结果、无结果与平均耗时；其他搜索工具不进入这四张卡，更早的调用也不计入。
+- **Everything设定**：只读展示 `%APPDATA%\Everything\Everything.ini` 里的索引卷、内容索引状态、索引范围（内容类型）、包含目录与排除目录，直接读取自 Everything.ini。
+- **搜索统计**：按当前 DSH 中实际可用的搜索相关工具逐行展示「工具名称、功能描述、调用率、命中率」。工具从实时注册表读取，增删搜索工具后行数会自动变化；还没调用过的工具也会显示（`0.0%` / `—`）。
+- **搜索日志**：最近 20 条搜索（新的在前），给出时间、搜索工具、结果与耗时，并保留每次的关键词（最多 120 字符）、路径、过滤条件（最多 240 字符）、返回数量与命中的文件类型。**不保存返回的完整文件路径或文件内容。**
 
-不用问 Agent 也能看统计：打开 DSH 的**设置**，点击左侧的 **Everything 统计**，就能看到同一份记录的合计、按工具汇总和最近 20 次调用。页面每 3 秒自动刷新，也可以点「刷新」。它只读取本机接口，不调用模型，不会把任何内容加入对话上下文。
+统计口径：
+
+- 调用率 = 该工具调用次数 ÷ 当前列出的搜索工具总调用次数；命中率 = 有结果的调用次数 ÷ 该工具调用次数。零调用时命中率显示「—」。
+- 搜索调用包括 `everything_find`、`everything_content` 和当前可用的其他搜索相关工具（如 `glob`、`grep`、`web_search`、`search_context`）。`everything_status` 不计入搜索统计与日志；`everything_usage` 不统计自己。
+- Everything使用概览只统计 `everything_find` 与 `everything_content`；其他搜索工具仍会进入「搜索统计」与「搜索日志」，但不会进入概览的四张卡，也不影响概览的平均耗时。
+- 一次搜索的结果分为有结果、无结果、未完成与旧版未记录。旧版未记录只计入调用次数，不强行归类；1.3.0 及更早版本留下的记录会这样迁移。
+- 命中数量是工具**实际返回**的结果数，受 `maxResults`、`limit` 等上限约束，不等于索引中的全部命中。返回文件的扩展名按出现次数记入该次日志的「命中文件类型」，一次返回多种类型时都会列出。未出现扩展名的文件记为「无扩展名」。
+- Everything使用概览的平均耗时 = 这 7 天 Everything 两个搜索工具的调用耗时合计 ÷ 这些调用的次数（四舍五入）。统计在本地按天汇总，因此同一工具被调用多少次并不等于 Agent 认为它多有效，也不能代表其它搜索工具。
+
+`everything_usage` 返回同一份记录的结构化汇总：7 天 Everything使用概览、全部历史合计、按调用类型的细分、按返回文件类型的累计、状态检查、搜索工具列表、只读的 Everything设定以及最近 20 条日志。统计保存在 DSH 的状态目录，不属于对话历史，也不会自动写入模型上下文；只有调用 `everything_usage` 时，返回的报告才进入这次对话。工具定义本身与其他工具一样，会在每次请求的工具列表里占少量固定提示词。
+
+默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`；未设置 `DSH_HOME` 时使用 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`。可在配置里用 `usageFile` 改到其他位置，删除该文件即清零。统计写入是尽力而为的：文件无法写入时，搜索工具照常工作。页面每 3 秒自动刷新（页面隐藏时暂停），也可以点「刷新」；它只读取本机接口，不调用模型，不会把任何内容加入对话上下文。
 
 ### 内容索引（Everything 侧，可选）
 

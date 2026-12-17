@@ -11,7 +11,7 @@
 | `everything_find` | 按文件名 / 路径查找文件与文件夹 |
 | `everything_content` | 搜索文件正文，经系统 IFilter 也能读 Word、PDF 的文字 |
 | `everything_status` | 检查索引是否可达、索引了多少条目 |
-| `everything_usage` | 查看本插件三个 Everything 工具的本地调用统计 |
+| `everything_usage` | 查看本机搜索工具的调用统计：最近 7 天 Everything使用概览、各工具的调用率与命中率、Everything设定、最近 20 条搜索日志 |
 
 ## 什么时候用哪个
 
@@ -21,7 +21,7 @@
 | 找文件里**有没有**某个词（不关心行内容） | `everything_content` |
 | 找文件里的**具体行** | `grep` |
 | 读整个文件 | `read` |
-| 查看本插件被调用了多少次、成功失败与耗时 | `everything_usage` |
+| 查看本插件被调用了多少次、结果如何、命中了什么类型的文件与耗时 | `everything_usage` |
 
 - **定位文件一律用 `everything_find`**，不要用 `glob`、`Get-ChildItem`、`os.walk` 或任何目录递归去找文件。递归只能看到你已经猜到的目录，而且慢。
 - **`everything_content` 只回答「哪个文件里有」，不返回行号。** 需要行内容还是要 `grep`。
@@ -29,11 +29,25 @@
 
 ## 查看调用统计
 
-`everything_usage` 不需要参数，返回本插件在本机保存的调用统计：合计、按工具汇总与最近 20 次调用（新的在前）。它只统计 `everything_find`、`everything_content`、`everything_status`，不统计自己；记录只有调用时间、成功/失败与耗时，不包含查询词、参数、路径或结果内容。
+`everything_usage` 不需要参数，返回本机保存的搜索统计。统计覆盖 `everything_find`、`everything_content` 以及当前可用的其他搜索相关工具（例如 `glob`、`grep`、`web_search`、`search_context`）；其中 Everything使用概览只统计 `everything_find` 与 `everything_content`。`everything_status` 不计入搜索统计与日志，也不统计 `everything_usage` 自己。
 
-统计不会自动进入对话；只有调用 `everything_usage` 时，它的报告才进入这次对话。不想打扰 Agent 时，打开 DSH 的**设置**，点击左侧的 **Everything 统计**：页面直接读取同一份本地记录，显示合计、按工具汇总与最近 20 次调用，每 3 秒自动刷新，也支持手动刷新。页面不调用模型，不会把内容加入上下文。
+打开 DSH 的**设置 → Everything 统计**，或者在对话中调用 `everything_usage`，都能看到这份记录。设置页有四个区：
 
-默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`（未设 `DSH_HOME` 时为 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`）；配置项 `usageFile` 可以改路径，删除文件即清零。
+- **Everything使用概览**：只汇总**最近 7 个本地自然日**（含今天）内 **Everything 自己的两个搜索工具**（`everything_find`、`everything_content`）的调用次数、有结果、无结果与平均耗时。其他搜索工具不进入这四张卡，更早的调用也不计入。
+- **Everything设定**：只读展示 `%APPDATA%\Everything\Everything.ini` 里的索引卷、内容索引状态、索引范围（内容类型）、包含目录与排除目录，直接读取自 Everything.ini。
+- **搜索统计**：每个当前可用的搜索相关工具一行，列是「工具名称、功能描述、调用率、命中率」。行来自实时注册表，增删工具会自动变化；没调用过的工具也会列出（`0.0%` / `—`）。调用率 = 该工具调用次数 ÷ 当前列出的搜索工具总调用次数；命中率 = 有结果的调用次数 ÷ 该工具调用次数。
+- **搜索日志**：最近 20 条搜索（新的在前），显示时间、搜索工具、结果与耗时，并保留关键词（最多 120 字符）、路径（最多 240 字符）、过滤条件（正则、排序、扩展名限制）、返回数量与命中的文件类型。**不保存完整结果路径或文件内容。** 更早的调用只保留累计数字；1.3.0 及更早版本的旧记录标为「未记录」。
+
+口径补充：
+
+- `everything_status` 不计入搜索统计与日志。
+- 结果分为有结果、无结果、未完成与旧版未记录；旧记录只计入调用次数，不强行归类。
+- 命中数量是工具实际返回的结果数，受 `maxResults` / `limit` 等限制，不等于索引中的全部命中。返回文件按扩展名计入该次日志的命中文件类型，一次返回多种类型时都会列出；无扩展名记为「无扩展名」。
+- Everything使用概览只统计 `everything_find` 与 `everything_content`；其他搜索工具仍计入搜索统计和搜索日志，但不进入概览。平均耗时按记录的调用耗时合计 ÷ 调用次数计算（四舍五入）。概览按本地日汇总，7 天之外的日统计会被裁剪，但累计总数会一直保留。
+
+统计保存在 DSH 的状态目录，不会自动进入对话；只有调用 `everything_usage` 时，它的报告才进入这次对话。设置页直接读取本机接口，每 3 秒自动刷新（页面隐藏时暂停），也支持手动刷新；页面不调用模型，不会把内容加入上下文。
+
+默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`（未设 `DSH_HOME` 时为 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`）；配置项 `usageFile` 可以改路径，删除文件即清零。写入尽力而为：文件不可写时搜索照常工作。
 
 ## 推荐流程
 
@@ -113,4 +127,4 @@ everything_content   query="客户端架构" path="<工作区目录>" extensions
 | `instanceName` | 空（连默认实例） | Everything 命名实例名，留空即连随系统启动的主实例 |
 | `ipcTimeoutMs` | `10000` | 等待索引加载的最长时间 |
 | `maxResults` | `200` | 默认返回条数上限 |
-| `usageFile` | `%DSH_HOME%\state\dsh-plugin-everything\usage.json` | 本地使用记录的保存路径；未设 `DSH_HOME` 时位于 `%USERPROFILE%\.dsh\state\...` |
+| `usageFile` | `%DSH_HOME%\state\dsh-plugin-everything\usage.json` | 本地调用统计的保存路径；未设 `DSH_HOME` 时位于 `%USERPROFILE%\.dsh\state\...` |

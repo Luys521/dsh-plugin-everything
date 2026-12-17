@@ -22,7 +22,7 @@ const readJson = async (rel) => JSON.parse(await readFile(join(root, rel), 'utf8
 
 // 1. Syntax. `node --check` treats a bare .js as CommonJS on older Node lines,
 //    so check a .mjs copy instead and delete it afterwards.
-for (const file of ['index.js', 'usage.js', 'client.js']) {
+for (const file of ['index.js', 'usage.js', 'everything-settings.js', 'client.js']) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-check-'))
   const copy = join(dir, file.replace(/\.js$/, '.mjs'))
   try {
@@ -39,6 +39,7 @@ const pkg = await readJson('package.json')
 for (const rel of [
   'index.js',
   'usage.js',
+  'everything-settings.js',
   'client.js',
   'index.d.ts',
   'cordis.patch.yml',
@@ -64,6 +65,7 @@ if (!(await exists(pkg.dsh?.bundle?.patch ?? ''))) fail('dsh.bundle.patch points
 if (pkg.dsh?.client?.platform !== 'web') fail('dsh.client.platform should be web')
 if (!pkg.files?.includes('index.js')) fail('files should include index.js')
 if (!pkg.files?.includes('usage.js')) fail('files should include usage.js')
+if (!pkg.files?.includes('everything-settings.js')) fail('files should include everything-settings.js')
 if (!pkg.files?.includes('client.js')) fail('files should include client.js')
 if (!pkg.files?.includes('index.d.ts')) fail('files should include index.d.ts')
 if (!pkg.files?.includes('README.zh.md')) fail('files should include README.zh.md')

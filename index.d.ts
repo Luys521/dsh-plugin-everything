@@ -21,7 +21,10 @@ export interface EverythingPluginConfig {
   /** Cap on the stdout buffer of a single ES call, in bytes. Default 32 MiB. */
   maxBufferBytes?: number
   /**
-   * Path to the JSON file holding local call statistics.
+   * Path to the JSON file holding local search statistics. It keeps a rolling
+   * 7-day Everything-only overview, cumulative counts by search tool and returned file type,
+   * plus clipped query/path/filter detail for the 20 most recent search calls
+   * (never full result paths or file content).
    * Defaults to `%DSH_HOME%\state\dsh-plugin-everything\usage.json`.
    */
   usageFile?: string
@@ -35,7 +38,7 @@ export declare const name: string
 
 /**
  * Register the `everything_find`, `everything_content`, `everything_status`
- * and `everything_usage` tools, plus the read-only Settings usage route when
- * the host connection service is available.
+ * and `everything_usage` tools, observe search-related tool calls, and add the
+ * read-only Settings usage route when the host connection service is available.
  */
 export declare function apply(ctx: unknown, config?: EverythingPluginConfig): void
