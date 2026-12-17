@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { apply, inject, name } from '../index.js'
+import { everythingSettingsFromValues, parseEverythingIni } from '../everything-settings.js'
 import { createUsageStore } from '../usage.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -267,7 +268,12 @@ try {
 
   assert.equal(payload.everythingSettings.available, true)
   assert.deepEqual(payload.everythingSettings.volumes.indexed, ['C:', 'D:'])
-  assert.equal(payload.everythingSettings.volumes.unindexed.includes('E:'), true)
+  assert.equal(payload.everythingSettings.volumes.unindexed.includes('C:'), false)
+  assert.equal(payload.everythingSettings.volumes.unindexed.includes('D:'), false)
+  assert.deepEqual(
+    everythingSettingsFromValues(parseEverythingIni(INI), { volumes: ['C:', 'D:', 'E:'] }).volumes,
+    { indexed: ['C:', 'D:'], unindexed: ['E:'] },
+  )
   assert.equal(payload.everythingSettings.autoInclude.fixed, true)
   assert.deepEqual(payload.everythingSettings.exclude.folders, [])
   assert.deepEqual(payload.everythingSettings.content.excludeFolders, [
