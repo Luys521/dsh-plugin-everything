@@ -31,7 +31,9 @@
 
 `everything_usage` 不需要参数，返回本插件在本机保存的调用统计：合计、按工具汇总与最近 20 次调用（新的在前）。它只统计 `everything_find`、`everything_content`、`everything_status`，不统计自己；记录只有调用时间、成功/失败与耗时，不包含查询词、参数、路径或结果内容。
 
-统计不会自动进入对话，只在需要时调用它查看。默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`（未设 `DSH_HOME` 时为 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`）；配置项 `usageFile` 可以改路径，删除文件即清零。
+统计不会自动进入对话；只有调用 `everything_usage` 时，它的报告才进入这次对话。不想打扰 Agent 时，打开 DSH 的**设置**，点击左侧的 **Everything 统计**：页面直接读取同一份本地记录，显示合计、按工具汇总与最近 20 次调用，每 3 秒自动刷新，也支持手动刷新。页面不调用模型，不会把内容加入上下文。
+
+默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`（未设 `DSH_HOME` 时为 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`）；配置项 `usageFile` 可以改路径，删除文件即清零。
 
 ## 推荐流程
 

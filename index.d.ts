@@ -35,6 +35,7 @@ export declare const name: string
 
 /**
  * Register the `everything_find`, `everything_content`, `everything_status`
- * and `everything_usage` tools on the host context.
+ * and `everything_usage` tools, plus the read-only Settings usage route when
+ * the host connection service is available.
  */
 export declare function apply(ctx: unknown, config?: EverythingPluginConfig): void

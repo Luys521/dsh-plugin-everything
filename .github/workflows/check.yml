@@ -24,5 +24,7 @@ jobs:
         run: node scripts/check.mjs
       - name: Test the local usage store
         run: node scripts/test-usage.mjs
+      - name: Test the Settings usage page wiring
+        run: node scripts/test-ui.mjs
       - name: Check engines.dsh still covers the published host lines
         run: node scripts/check-peers.mjs

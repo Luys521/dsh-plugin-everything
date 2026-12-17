@@ -457,4 +457,18 @@ export function apply(ctx, config) {
       return usage.snapshot()
     },
   })))
+
+  // Read-only data source for the Settings page. Connection owns authentication
+  // and route matching; keeping this optional lets host-only profiles use the
+  // tools without a web client service.
+  ctx.inject(['connection'], (scope) => {
+    scope.effect(() => scope.connection.fetch.register({
+      path: '/api/dsh-plugin-everything/usage',
+      methods: ['GET'],
+      requestBody: 'buffered',
+      fetch: () => Promise.resolve(Response.json(usage.snapshot(), {
+        headers: { 'cache-control': 'no-store' },
+      })),
+    }), 'everything-search: usage route')
+  })
 }

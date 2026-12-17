@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 — 2026-12-17
+
+### Added
+
+- A read-only **Everything usage** (中文 **Everything 统计**) page in DSH Settings. It shows totals, a per-tool breakdown and the 20 most recent calls, refreshing every 3 seconds with a manual Refresh button.
+- A read-only `GET /api/dsh-plugin-everything/usage` host route that exposes the same local snapshot to the Settings page. Authentication stays with DSH's connection service; opening the page does not call the model or add anything to the conversation context.
+- UI wiring tests for slot and locale registration, rendered loading/empty/data/error states, and the host route.
+
+### Changed
+
+- `package.json` now declares the Web client entry (`dsh.client` and the `./client` export), ships `client.js`, and bumps the version to 1.3.0.
+- Documentation describes the Settings page; locale descriptions mention it.
+
 ## 1.2.0 — 2026-12-17
 
 ### Added

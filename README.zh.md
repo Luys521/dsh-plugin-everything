@@ -72,6 +72,8 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`；未设置 `DSH_HOME` 时使用 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`。可在配置里用 `usageFile` 改到其他位置，删除该文件即清零。统计写入是尽力而为的：文件无法写入时，搜索工具照常工作。
 
+不用问 Agent 也能看统计：打开 DSH 的**设置**，点击左侧的 **Everything 统计**，就能看到同一份记录的合计、按工具汇总和最近 20 次调用。页面每 3 秒自动刷新，也可以点「刷新」。它只读取本机接口，不调用模型，不会把任何内容加入对话上下文。
+
 ### 内容索引（Everything 侧，可选）
 
 这一项设的不是插件，而是 Everything 自己。默认关闭时 `content:` 逐文件实时读取，慢但全；开启后正文常驻内存、查询变快，但**只覆盖索引范围**。
@@ -154,11 +156,11 @@ DSH 与插件管理器先读 `engines.dsh`，以这一个范围决定是否允�
 
 ```sh
 npm install
-npm run check        # 语法 + 清单 + 宿主范围
+npm run check        # 语法 + 清单 + 宿主范围 + 统计与设置页测试
 npm run check:peers  # 用 @deepseek-ai/dsh 的 dist-tags 校验 engines.dsh
 ```
 
-插件没有构建步骤：`index.js` 就是发布产物，直接由 DSH 以 ESM 加载。
+插件没有构建步骤：`index.js`、`usage.js` 和 `client.js` 都是发布产物。宿主入口由 DSH 以 ESM 加载，`client.js` 由 Web 客户端的 `window.__ModuleLoader__` 加载。
 
 ## 许可
 

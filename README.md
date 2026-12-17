@@ -72,6 +72,8 @@ Each call to `everything_find`, `everything_content` or `everything_status` is r
 
 The default file is `%DSH_HOME%\state\dsh-plugin-everything\usage.json`; with `DSH_HOME` unset it is `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`. Set `usageFile` in the config to use another path, or delete the file to reset the record. Recording is best-effort: an unwritable statistics file never prevents a search from running.
 
+You do not need to ask the Agent to see the numbers: open DSH **Settings** and choose **Everything usage** in the left sidebar. The page shows totals, the per-tool breakdown and the 20 most recent calls from the same record. It refreshes every 3 seconds and has a Refresh button. The page only reads a local endpoint; it does not call the model or add anything to the conversation context.
+
 ### Content indexing (Everything side, optional)
 
 This is a setting on Everything, not on the plugin. With content indexing off (the default) `content:` reads each file on demand — slow but complete. With it on, file text lives in memory and queries are fast, but they cover **only the indexed scope**.
@@ -154,11 +156,11 @@ This plugin contains no Everything code or binaries. It calls the Everything and
 
 ```sh
 npm install
-npm run check        # syntax, manifest, host range
+npm run check        # syntax, manifest, host range, usage and Settings tests
 npm run check:peers  # engines.dsh against the @deepseek-ai/dsh dist-tags
 ```
 
-There is no build step: `index.js` is the shipped artifact, loaded by DSH as ESM.
+There is no build step: `index.js`, `usage.js` and `client.js` are shipped artifacts. DSH loads the host entry as ESM, and the Web client loads `client.js` through `window.__ModuleLoader__`.
 
 ## License
 
