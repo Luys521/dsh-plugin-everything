@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.2.0 — 2026-12-17
+
+### Added
+
+- Local usage statistics for `everything_find`, `everything_content` and `everything_status`: call count, successes, failures, duration and the 20 most recent calls. The record defaults to `%DSH_HOME%\state\dsh-plugin-everything\usage.json` and stores no query text, arguments, paths or result content.
+- Read-only `everything_usage` tool returning totals, a per-tool breakdown and recent calls. It does not count itself, and the record is not added to the model's context automatically.
+- `usageFile` config option to choose where the usage record is stored.
+- Usage-store tests, run by `npm run check` and by CI.
+
+### Changed
+
+- Documentation now describes the fourth tool and where usage statistics live.
+
+## 1.1.0 — 2026-12-16
+
+### Changed
+
+- Declared DSH 0.3 support through `engines.dsh` (`^0.3.0-rc.2`) and a matching `@deepseek-ai/dsh-tools` peer range.
+- The host check now follows published `@deepseek-ai/dsh` release lines; CI uses Node 24.
+
+### Fixed
+
+- Tool registration now uses `ctx.tools.register(defineTool(...))` without the removed second options argument.

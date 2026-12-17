@@ -2,7 +2,7 @@
 
 > 本文为中文。安装、配置与英文说明见 [README.zh.md](../README.zh.md) 与 [README.md](../README.md)。
 
-给 Agent 提供三个基于 Everything 索引的搜索工具。Everything 在 NTFS 卷上维护一份全盘文件名索引，查询走 IPC，不需要遍历目录，因此在几百万条目上也能毫秒返回。
+给 Agent 提供四个工具：三个基于 Everything 索引的搜索工具，以及一个查看本插件本地调用统计的工具。Everything 在 NTFS 卷上维护一份全盘文件名索引，查询走 IPC，不需要遍历目录，因此在几百万条目上也能毫秒返回。
 
 ## 工具
 
@@ -11,6 +11,7 @@
 | `everything_find` | 按文件名 / 路径查找文件与文件夹 |
 | `everything_content` | 搜索文件正文，经系统 IFilter 也能读 Word、PDF 的文字 |
 | `everything_status` | 检查索引是否可达、索引了多少条目 |
+| `everything_usage` | 查看本插件三个 Everything 工具的本地调用统计 |
 
 ## 什么时候用哪个
 
@@ -20,10 +21,17 @@
 | 找文件里**有没有**某个词（不关心行内容） | `everything_content` |
 | 找文件里的**具体行** | `grep` |
 | 读整个文件 | `read` |
+| 查看本插件被调用了多少次、成功失败与耗时 | `everything_usage` |
 
 - **定位文件一律用 `everything_find`**，不要用 `glob`、`Get-ChildItem`、`os.walk` 或任何目录递归去找文件。递归只能看到你已经猜到的目录，而且慢。
 - **`everything_content` 只回答「哪个文件里有」，不返回行号。** 需要行内容还是要 `grep`。
 - **`everything_content` 能读 docx / pdf / xlsx 的内部文字**，纯文本搜索工具读不了这些容器格式，搜配表时用它。
+
+## 查看调用统计
+
+`everything_usage` 不需要参数，返回本插件在本机保存的调用统计：合计、按工具汇总与最近 20 次调用（新的在前）。它只统计 `everything_find`、`everything_content`、`everything_status`，不统计自己；记录只有调用时间、成功/失败与耗时，不包含查询词、参数、路径或结果内容。
+
+统计不会自动进入对话，只在需要时调用它查看。默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`（未设 `DSH_HOME` 时为 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`）；配置项 `usageFile` 可以改路径，删除文件即清零。
 
 ## 推荐流程
 
@@ -103,3 +111,4 @@ everything_content   query="客户端架构" path="<工作区目录>" extensions
 | `instanceName` | 空（连默认实例） | Everything 命名实例名，留空即连随系统启动的主实例 |
 | `ipcTimeoutMs` | `10000` | 等待索引加载的最长时间 |
 | `maxResults` | `200` | 默认返回条数上限 |
+| `usageFile` | `%DSH_HOME%\state\dsh-plugin-everything\usage.json` | 本地使用记录的保存路径；未设 `DSH_HOME` 时位于 `%USERPROFILE%\.dsh\state\...` |

@@ -22,8 +22,11 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 | `everything_find` | 按文件名、路径、扩展名、大小、日期、属性查找文件与文件夹 | 需要定位某个文件时优先用它，不要递归目录 |
 | `everything_content` | 搜索文件正文；经系统 IFilter 可读 Word、PDF、Excel 的文字，无对应 IFilter 则按纯文本兜底 | 需要知道「哪个文件里有这个词」，不关心行号 |
 | `everything_status` | 检查索引是否可达、索引了多少条目 | 前两个工具报错时先跑它 |
+| `everything_usage` | 查看本插件三个 Everything 工具的本地调用统计：次数、成功与失败、耗时、最近调用 | 用户问到使用情况，或排查这个插件时 |
 
 `everything_content` 只回答「哪个文件包含」，不返回行号；需要匹配的具体行，仍要用 `grep` 或 `read`。
+
+`everything_usage` 是只读工具，只统计上面三个 Everything 工具，不统计自己。
 
 ## 安装
 
@@ -59,6 +62,15 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 | `instanceName` | 空（连默认实例） | Everything 命名实例名 |
 | `ipcTimeoutMs` | `10000` | 等待索引加载的最长时间（毫秒） |
 | `maxResults` | `200` | 默认返回条数上限 |
+| `usageFile` | `%DSH_HOME%\state\dsh-plugin-everything\usage.json` | 本地使用记录的保存位置 |
+
+### 使用统计
+
+每次调用 `everything_find`、`everything_content` 或 `everything_status`，都会在本地记下时间、成功或失败与耗时；**不记录查询词、参数、路径或结果内容**。
+
+`everything_usage` 返回三个工具的合计、按工具汇总，以及最近 20 次调用（新的在前）。统计保存在 DSH 的状态目录，不属于对话历史，也不会自动写入模型上下文；只有调用 `everything_usage` 时，返回的报告才进入这次对话。工具定义本身与其他工具一样，会在每次请求的工具列表里占少量固定提示词。
+
+默认文件为 `%DSH_HOME%\state\dsh-plugin-everything\usage.json`；未设置 `DSH_HOME` 时使用 `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`。可在配置里用 `usageFile` 改到其他位置，删除该文件即清零。统计写入是尽力而为的：文件无法写入时，搜索工具照常工作。
 
 ### 内容索引（Everything 侧，可选）
 
@@ -112,7 +124,7 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 DSH 与插件管理器先读 `engines.dsh`，以这一个范围决定是否允许安装和加载；宿主版本不在范围内时会以 `incompatible-version` 拒绝。`@deepseek-ai/dsh-tools` 这个 peer 依赖声明同一范围，它是插件在运行期从宿主导入的包。
 
-已在 `0.3.0-rc.2` 上实测：本组合包可安装、插件可加载，三个工具全部注册成功。`^0.3.0-rc.2` 覆盖 `0.3.0-rc.2`、后续 `0.3.x` 以及 `0.3.0` 正式版；不再声明支持更早的 DSH 线（`0.0.1-rc.1`、`0.1.5-rc.2`）。
+已在 `0.3.0-rc.2` 与 `0.3.0-rc.3` 上实测：本组合包可安装、插件可加载，四个工具全部注册成功。`^0.3.0-rc.2` 覆盖 `0.3.0-rc.2`、后续 `0.3.x` 以及 `0.3.0` 正式版；不再声明支持更早的 DSH 线（`0.0.1-rc.1`、`0.1.5-rc.2`）。
 
 `npm run check:peers` 解析 `@deepseek-ai/dsh` 的 dist-tags 校验：`latest` 落在 `engines.dsh` 之外直接失败，其余标签（如 `next` / `alpha`）只告警。CI 每次推送都跑。
 

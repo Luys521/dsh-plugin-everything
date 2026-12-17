@@ -2,8 +2,10 @@ import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
 import { promisify } from 'node:util'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { createUsageStore, defaultUsageFile } from './usage.js'
 
 const execFileAsync = promisify(execFile)
 
@@ -155,6 +157,76 @@ function parseExportedPaths(text) {
   return paths
 }
 
+function formatUsage(value) {
+  if (value.total.calls === 0) {
+    return 'No Everything tool calls recorded yet. Statistics are stored locally; everything_usage does not count itself.'
+  }
+  const rate = (value.total.succeeded / value.total.calls) * 100
+  const lines = [
+    `Everything tool usage since ${value.trackingSince} (as of ${value.generatedAt}):`,
+    `Total: ${value.total.calls} calls, ${value.total.succeeded} succeeded, ${value.total.failed} failed (${rate.toFixed(1)}%), average ${value.total.averageMs} ms.`,
+  ]
+  for (const item of value.byTool) {
+    lines.push(item.calls === 0
+      ? `- ${item.tool}: not called yet`
+      : `- ${item.tool}: ${item.calls} calls, ${item.succeeded} succeeded, ${item.failed} failed, average ${item.averageMs} ms`)
+  }
+  lines.push(`Recent calls (newest first, ${value.recent.length} shown):`)
+  for (const entry of value.recent) {
+    lines.push(`- ${entry.at} ${entry.tool} ${entry.ok ? 'ok' : 'failed'} ${entry.durationMs} ms`)
+  }
+  lines.push('Counts only everything_find, everything_content and everything_status; everything_usage is not counted.')
+  return lines.join('\n')
+}
+
+const USAGE_OUTPUT_SCHEMA = {
+  type: 'object',
+  properties: {
+    trackingSince: { type: 'string' },
+    generatedAt: { type: 'string' },
+    total: {
+      type: 'object',
+      properties: {
+        calls: { type: 'number' },
+        succeeded: { type: 'number' },
+        failed: { type: 'number' },
+        totalMs: { type: 'number' },
+        averageMs: { type: 'number' },
+      },
+      additionalProperties: false,
+    },
+    byTool: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          tool: { type: 'string' },
+          calls: { type: 'number' },
+          succeeded: { type: 'number' },
+          failed: { type: 'number' },
+          totalMs: { type: 'number' },
+          averageMs: { type: 'number' },
+        },
+        additionalProperties: false,
+      },
+    },
+    recent: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          at: { type: 'string' },
+          tool: { type: 'string' },
+          ok: { type: 'boolean' },
+          durationMs: { type: 'number' },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  additionalProperties: false,
+}
+
 export function apply(ctx, config) {
   const settings = {
     esPath: DEFAULT_ES,
@@ -163,6 +235,27 @@ export function apply(ctx, config) {
     maxResults: 200,
     maxBufferBytes: 32 * 1024 * 1024,
     ...config,
+  }
+
+  const usage = createUsageStore({
+    filePath: settings.usageFile || defaultUsageFile(),
+  })
+
+  // Statistics are best-effort: a failed local write must never break a search.
+  const tracked = (toolName, execute) => async (args, exec) => {
+    const started = performance.now()
+    let ok = false
+    try {
+      const result = await execute(args, exec)
+      ok = true
+      return result
+    } finally {
+      try {
+        usage.record(toolName, ok, performance.now() - started)
+      } catch {
+        // Ignore statistics failures; the tool result or error stays intact.
+      }
+    }
   }
 
   ctx.effect(() => ctx.tools.register(defineTool({
@@ -223,7 +316,7 @@ export function apply(ctx, config) {
           : `${value.count} result(s):\n${value.results.join('\n')}`,
       }],
     },
-    async execute(args, exec) {
+    execute: tracked('everything_find', async (args, exec) => {
       const limit = Math.max(1, Math.min(2000, Math.floor(args.limit ?? settings.maxResults)))
       const argv = ['-n', String(limit)]
       if (args.path) argv.push('-path', args.path)
@@ -236,7 +329,7 @@ export function apply(ctx, config) {
 
       const results = await runEs(settings, argv, exec.signal)
       return { results, count: results.length }
-    },
+    }),
   })))
 
   ctx.effect(() => ctx.tools.register(defineTool({
@@ -290,7 +383,7 @@ export function apply(ctx, config) {
           : `${value.count} file(s) contain the text:\n${value.results.join('\n')}`,
       }],
     },
-    async execute(args, exec) {
+    execute: tracked('everything_content', async (args, exec) => {
       const limit = Math.max(1, Math.min(500, Math.floor(args.limit ?? Math.min(50, settings.maxResults))))
       const terms = []
       if (args.extensions) terms.push(`ext:${args.extensions.replace(/\*/g, '').replace(/^\.+/, '').replace(/[;,]+/g, ';')}`)
@@ -301,7 +394,7 @@ export function apply(ctx, config) {
 
       const results = await runEs(settings, argv, exec.signal)
       return { results, count: results.length }
-    },
+    }),
   })))
 
   ctx.effect(() => ctx.tools.register(defineTool({
@@ -327,7 +420,7 @@ export function apply(ctx, config) {
           : `Everything unreachable: ${value.detail}`,
       }],
     },
-    async execute(_args, exec) {
+    execute: tracked('everything_status', async (_args, exec) => {
       try {
         const version = (await runEsText(settings, ['-get-everything-version'], exec.signal)).trim()
         const total = (await runEsText(settings, ['-get-result-count', '*'], exec.signal)).trim()
@@ -345,6 +438,23 @@ export function apply(ctx, config) {
           detail: error?.message || String(error),
         }
       }
+    }),
+  })))
+
+  ctx.effect(() => ctx.tools.register(defineTool({
+    name: 'everything_usage',
+    description:
+      'Report local call statistics for this plugin\'s own tools: everything_find, everything_content and everything_status. '
+      + 'Returns call counts, successes, failures, total and average durations, and the most recent calls. '
+      + 'Read-only; nothing is added to the conversation automatically. Call it only when the user asks about usage '
+      + 'or when diagnosing this plugin. everything_usage does not count itself.',
+    parameters: {},
+    output: {
+      schema: USAGE_OUTPUT_SCHEMA,
+      render: (_args, value) => [{ type: 'text', text: formatUsage(value) }],
+    },
+    async execute() {
+      return usage.snapshot()
     },
   })))
 }

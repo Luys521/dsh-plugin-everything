@@ -20,6 +20,11 @@ export interface EverythingPluginConfig {
   maxResults?: number
   /** Cap on the stdout buffer of a single ES call, in bytes. Default 32 MiB. */
   maxBufferBytes?: number
+  /**
+   * Path to the JSON file holding local call statistics.
+   * Defaults to `%DSH_HOME%\state\dsh-plugin-everything\usage.json`.
+   */
+  usageFile?: string
 }
 
 /** Host services this plugin requires. */
@@ -29,7 +34,7 @@ export declare const inject: readonly string[]
 export declare const name: string
 
 /**
- * Register the `everything_find`, `everything_content` and `everything_status`
- * tools on the host context.
+ * Register the `everything_find`, `everything_content`, `everything_status`
+ * and `everything_usage` tools on the host context.
  */
 export declare function apply(ctx: unknown, config?: EverythingPluginConfig): void

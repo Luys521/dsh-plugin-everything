@@ -22,13 +22,13 @@ const readJson = async (rel) => JSON.parse(await readFile(join(root, rel), 'utf8
 
 // 1. Syntax. `node --check` treats a bare .js as CommonJS on older Node lines,
 //    so check a .mjs copy instead and delete it afterwards.
-{
+for (const file of ['index.js', 'usage.js']) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-check-'))
-  const copy = join(dir, 'index.mjs')
+  const copy = join(dir, file.replace(/\.js$/, '.mjs'))
   try {
-    await copyFile(join(root, 'index.js'), copy)
+    await copyFile(join(root, file), copy)
     const { status, stderr } = spawnSync(process.execPath, ['--check', copy], { encoding: 'utf8' })
-    if (status !== 0) fail(`index.js does not parse:\n${stderr.trim()}`)
+    if (status !== 0) fail(`${file} does not parse:\n${stderr.trim()}`)
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {})
   }
@@ -38,6 +38,7 @@ const readJson = async (rel) => JSON.parse(await readFile(join(root, rel), 'utf8
 const pkg = await readJson('package.json')
 for (const rel of [
   'index.js',
+  'usage.js',
   'index.d.ts',
   'cordis.patch.yml',
   'icon.svg',
@@ -59,6 +60,7 @@ if (pkg.exports?.['./cordis.patch.yml'] !== './cordis.patch.yml') fail('exports 
 if (pkg.dsh?.bundle?.patch !== './cordis.patch.yml') fail('dsh.bundle.patch should be ./cordis.patch.yml')
 if (!(await exists(pkg.dsh?.bundle?.patch ?? ''))) fail('dsh.bundle.patch points at a missing file')
 if (!pkg.files?.includes('index.js')) fail('files should include index.js')
+if (!pkg.files?.includes('usage.js')) fail('files should include usage.js')
 if (!pkg.files?.includes('index.d.ts')) fail('files should include index.d.ts')
 if (!pkg.files?.includes('README.zh.md')) fail('files should include README.zh.md')
 if (!pkg.engines?.dsh) fail('engines.dsh should declare the supported DSH range')

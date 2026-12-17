@@ -22,8 +22,11 @@ Everything's index already covers the disk and answers in milliseconds. Searchin
 | `everything_find` | Finds files and folders by name, path, extension, size, date, or attributes | First choice whenever a file must be located — do not recurse |
 | `everything_content` | Searches file bodies; reads inside Word, PDF and Excel through the system IFilters, falling back to plain text when no IFilter exists | When you need to know *which file* mentions something, not the matching lines |
 | `everything_status` | Reports whether the index is reachable and how many entries it holds | Run it first when either tool above fails |
+| `everything_usage` | Reports local call statistics for the three Everything tools: counts, successes and failures, durations, recent calls | When the user asks how often the plugin is used, or when diagnosing it |
 
 `everything_content` answers only which files contain the text; it returns no line numbers. To see the matching lines, follow up with `grep` or `read`.
+
+`everything_usage` is read-only and counts only the three Everything tools above; it does not count itself.
 
 ## Install
 
@@ -59,6 +62,15 @@ Add this to DSH's `cordis.patch.yml`:
 | `instanceName` | empty (default instance) | Everything instance name |
 | `ipcTimeoutMs` | `10000` | Longest wait for the index to load, in milliseconds |
 | `maxResults` | `200` | Default result cap |
+| `usageFile` | `%DSH_HOME%\state\dsh-plugin-everything\usage.json` | Where the local usage record is stored |
+
+### Usage statistics
+
+Each call to `everything_find`, `everything_content` or `everything_status` is recorded locally with its time, success or failure, and duration. No query text, arguments, paths or result content are stored.
+
+`everything_usage` returns totals for all three tools, a per-tool breakdown and the 20 most recent calls (newest first). The record lives in DSH's state directory, not in the conversation: nothing is added to the model's context automatically, and only asking for `everything_usage` puts its report into the dialogue. The tool definition itself, like every registered tool, is part of the prompt's tool list.
+
+The default file is `%DSH_HOME%\state\dsh-plugin-everything\usage.json`; with `DSH_HOME` unset it is `%USERPROFILE%\.dsh\state\dsh-plugin-everything\usage.json`. Set `usageFile` in the config to use another path, or delete the file to reset the record. Recording is best-effort: an unwritable statistics file never prevents a search from running.
 
 ### Content indexing (Everything side, optional)
 
@@ -112,7 +124,7 @@ Compatibility is declared with `engines.dsh`:
 
 DSH and the plugin manager read `engines.dsh` first, and that range alone decides whether the bundle may be installed and loaded; a host outside it is refused with `incompatible-version`. The `@deepseek-ai/dsh-tools` peer dependency carries the same range — it is the host package the plugin imports at runtime.
 
-Verified on `0.3.0-rc.2`: the bundle installs, the plugin loads, and all three tools register. `^0.3.0-rc.2` covers `0.3.0-rc.2`, later `0.3.x` releases and the `0.3.0` final. Compatibility with earlier DSH lines (`0.0.1-rc.1`, `0.1.5-rc.2`) is no longer claimed.
+Verified on `0.3.0-rc.2` and `0.3.0-rc.3`: the bundle installs, the plugin loads, and all four tools register. `^0.3.0-rc.2` covers `0.3.0-rc.2`, later `0.3.x` releases and the `0.3.0` final. Compatibility with earlier DSH lines (`0.0.1-rc.1`, `0.1.5-rc.2`) is no longer claimed.
 
 `npm run check:peers` resolves the `@deepseek-ai/dsh` dist-tags and fails when `latest` falls outside `engines.dsh`; other tags (such as `next` / `alpha`) only warn. CI runs it on every push.
 
