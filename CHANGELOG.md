@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Narrowed search-tool statistics to a fixed five-tool allowlist: `glob`, `grep`, `web_search`, `everything_find` and `everything_content`. `search_context` and other MCP or third-party search-like names are no longer observed or listed.
 - Rewrote the `everything_content` tool description to make the split from `grep` explicit: `grep` searches plain text, while `everything_content` reads Word, PDF, Excel and other document text through Everything's content index and Windows IFilters. Removed the old description's inaccurate claim that the search can be narrowed by size or date.
 - Clarified the `grep` → `everything_content` split in both READMEs and the plugin manual, and pointed `everything_find` to `everything_content` for document-text lookup.
 

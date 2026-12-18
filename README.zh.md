@@ -26,7 +26,7 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 `everything_content` 只回答「哪个文件包含」，不返回行号。要找的文本可能在文档里时，应该用它而不是 `grep`：`grep` 只扫纯文本，`everything_content` 搜索 Everything 内容索引中经 IFilter 提取的文档正文。需要匹配的具体行，用 `grep`（纯文本）或 `read`（打开命中的文件）。
 
-`everything_usage` 是只读工具，统计上面两个 Everything 搜索工具及当前可用的其他搜索相关工具（如 `glob`、`grep`、`web_search`、`search_context`）；其中概览只统计 Everything 自己的两个搜索工具。`everything_status` 不计入搜索统计，`everything_usage` 不统计自己。统计在本地长期累计，不进入对话上下文。
+`everything_usage` 是只读工具，固定统计五个搜索工具：`glob`、`grep`、`web_search`、`everything_find`、`everything_content`；其中概览只统计 Everything 自己的两个搜索工具。`glob`、`grep`、`web_search` 按当前 DSH 实际可用的工具显示。`everything_status` 不计入搜索统计，`everything_usage` 不统计自己。统计在本地长期累计，不进入对话上下文。
 
 ## 安装
 
@@ -70,16 +70,16 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 
 设置页有四个区：
 
-- **Everything使用概览**：只汇总**最近 7 个本地自然日**（含今天）内 **Everything 自己的两个搜索工具**（`everything_find`、`everything_content`）的调用次数、有结果、无结果与平均耗时；其他搜索工具不进入这四张卡，更早的调用也不计入。
+- **Everything使用概览**：只汇总**最近 7 个本地自然日**（含今天）内 **Everything 自己的两个搜索工具**（`everything_find`、`everything_content`）的调用次数、有结果、无结果与平均耗时；其他工具不进入这四张卡，更早的调用也不计入。
 - **Everything设定**：只读展示 `%APPDATA%\Everything\Everything.ini` 里的索引卷、内容索引状态、索引范围（内容类型）、包含目录与排除目录，直接读取自 Everything.ini。
-- **搜索统计**：按当前 DSH 中实际可用的搜索相关工具逐行展示「工具名称、功能描述、调用率、命中率」。工具从实时注册表读取，增删搜索工具后行数会自动变化；还没调用过的工具也会显示（`0.0%` / `—`）。
+- **搜索统计**：只列出固定的五个工具中当前可用的那些：`glob`、`grep`、`web_search`、`everything_content`、`everything_find`，逐行展示「工具名称、功能描述、调用率、命中率」。前三个按当前 DSH 的实时注册表显示，未注册时不出现；两个 Everything 搜索工具始终显示。还没调用过的工具也会显示（`0.0%` / `—`）。
 - **搜索日志**：最近 20 条搜索（新的在前），给出时间、搜索工具、结果与耗时，并保留每次的关键词（最多 120 字符）、路径、过滤条件（最多 240 字符）、返回数量与命中的文件类型。**不保存返回的完整文件路径或文件内容。**
 
 统计口径：
 
 - 调用率 = 该工具调用次数 ÷ 当前列出的搜索工具总调用次数；命中率 = 有结果的调用次数 ÷ 该工具调用次数。零调用时命中率显示「—」。
-- 搜索调用包括 `everything_find`、`everything_content` 和当前可用的其他搜索相关工具（如 `glob`、`grep`、`web_search`、`search_context`）。`everything_status` 不计入搜索统计与日志；`everything_usage` 不统计自己。
-- Everything使用概览只统计 `everything_find` 与 `everything_content`；其他搜索工具仍会进入「搜索统计」与「搜索日志」，但不会进入概览的四张卡，也不影响概览的平均耗时。
+- 搜索调用只包括这五个工具：`glob`、`grep`、`web_search`、`everything_find`、`everything_content`。其他工具不计入。`everything_status` 不计入搜索统计与日志；`everything_usage` 不统计自己。
+- Everything使用概览只统计 `everything_find` 与 `everything_content`；其他三个工具仍会进入「搜索统计」与「搜索日志」，但不会进入概览的四张卡，也不影响概览的平均耗时。
 - 一次搜索的结果分为有结果、无结果、未完成与旧版未记录。旧版未记录只计入调用次数，不强行归类；1.3.0 及更早版本留下的记录会这样迁移。
 - 命中数量是工具**实际返回**的结果数，受 `maxResults`、`limit` 等上限约束，不等于索引中的全部命中。返回文件的扩展名按出现次数记入该次日志的「命中文件类型」，一次返回多种类型时都会列出。未出现扩展名的文件记为「无扩展名」。
 - Everything使用概览的平均耗时 = 这 7 天 Everything 两个搜索工具的调用耗时合计 ÷ 这些调用的次数（四舍五入）。统计在本地按天汇总，因此同一工具被调用多少次并不等于 Agent 认为它多有效，也不能代表其它搜索工具。

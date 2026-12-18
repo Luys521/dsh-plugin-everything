@@ -134,9 +134,8 @@ window.__ModuleLoader__.load({
         descGlob: '按文件名或路径查找',
         descGrep: '按正则搜索文件内容',
         descWebSearch: '联网搜索',
-        descEverythingContent: '用 Everything 按文字搜索',
-        descEverythingFind: '用 Everything 按文件名或路径查找',
-        descSearchContext: '检索压缩后的会话记录',
+        descEverythingContent: '检索文字所在的文件，无视文件类型',
+        descEverythingFind: '按名字查找文件，无视文件路径',
       },
       en: {
         nav: 'Everything usage',
@@ -264,9 +263,8 @@ window.__ModuleLoader__.load({
         descGlob: 'Find by filename or path',
         descGrep: 'Search file contents with a regex',
         descWebSearch: 'Web search',
-        descEverythingContent: 'Search text with Everything',
-        descEverythingFind: 'Find filenames or paths with Everything',
-        descSearchContext: 'Search compacted conversation history',
+        descEverythingContent: 'Find files containing the text — any file type',
+        descEverythingFind: 'Find files by name — ignore the path',
       },
     }
 
@@ -749,7 +747,6 @@ window.__ModuleLoader__.load({
       web_search: 'descWebSearch',
       everything_content: 'descEverythingContent',
       everything_find: 'descEverythingFind',
-      search_context: 'descSearchContext',
     }
 
     function toolDescription(name, fallback, t) {

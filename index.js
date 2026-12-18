@@ -158,40 +158,32 @@ function parseExportedPaths(text) {
   return paths
 }
 
-// Short labels for the search-related tools we know today. The Settings page is
-// driven by the live registry, not by this list: a known tool that is not
-// registered is omitted, and another active search-like tool is still counted.
+// The fixed list of five counted search tools. The three DSH tools are checked
+// against the live registry, so unavailable ones stay hidden; Everything's own
+// two search tools are always listed.
 const SEARCH_TOOL_LABELS = new Map([
   ['glob', '按文件名或路径查找'],
   ['grep', '按正则搜索文件内容'],
   ['web_search', '联网搜索'],
-  ['everything_content', '用 Everything 按文字搜索'],
-  ['everything_find', '用 Everything 按文件名或路径查找'],
-  ['search_context', '检索压缩后的会话记录'],
+  ['everything_content', '检索文字所在的文件，无视文件类型'],
+  ['everything_find', '按名字查找文件，无视文件路径'],
 ])
-const SEARCH_TOOL_ORDER = ['glob', 'grep', 'web_search', 'everything_content', 'everything_find', 'search_context']
+const SEARCH_TOOL_ORDER = ['glob', 'grep', 'web_search', 'everything_content', 'everything_find']
+const OBSERVED_SEARCH_TOOLS = new Set(['glob', 'grep', 'web_search'])
 const OWN_RECORDED_TOOLS = new Set(['everything_find', 'everything_content', 'everything_status', 'everything_usage'])
-const SEARCH_TOOL_NAME = /(?:^|[_-])(?:search|grep|glob)(?:[_-]|$)/i
 
 function isSearchToolName(name) {
-  return SEARCH_TOOL_LABELS.has(name) || SEARCH_TOOL_NAME.test(name)
+  return SEARCH_TOOL_LABELS.has(name)
 }
 
 function isObservedSearchTool(name) {
-  return !OWN_RECORDED_TOOLS.has(name) && isSearchToolName(name)
-}
-
-function shortDescription(value) {
-  const first = typeof value === 'string' ? value.trim().split(/\r?\n/, 1)[0].trim() : ''
-  const chars = Array.from(first)
-  return chars.length > 70 ? `${chars.slice(0, 70).join('')}…` : first
+  return OBSERVED_SEARCH_TOOLS.has(name) && !OWN_RECORDED_TOOLS.has(name)
 }
 
 /**
- * Search-related tools visible to this plugin at this moment. Everything's own
- * two search tools are always included (their calls are always recorded); all
- * others come from the live tool registry. That keeps the Settings table
- * adaptive: installing or disabling a search tool changes its rows.
+ * The five counted search tools that are visible to this plugin at this moment.
+ * Everything's own two search tools are always included; the other three come
+ * from the live tool registry.
  */
 function collectSearchTools(ctx) {
   const found = new Map()
@@ -199,8 +191,7 @@ function collectSearchTools(ctx) {
     for (const definition of definitions) {
       const toolName = definition?.name
       if (typeof toolName !== 'string' || !isSearchToolName(toolName)) continue
-      const description = SEARCH_TOOL_LABELS.get(toolName) || shortDescription(definition.description) || toolName
-      found.set(toolName, { name: toolName, description })
+      found.set(toolName, { name: toolName, description: SEARCH_TOOL_LABELS.get(toolName) })
     }
   }
   const addScope = (scope) => {
@@ -323,8 +314,8 @@ function formatUsage(value) {
   if (value.recent.length === 0) lines.push('- none')
   else for (const entry of value.recent) lines.push(formatUsageRecent(entry))
   lines.push(
-    'Counts every search-related tool visible to this plugin (Everything searches, glob, grep, web_search and '
-      + 'other active search tools such as search_context); status checks do not enter the search counts or logs. '
+    'Counts five search tools: glob, grep, web_search, everything_find and everything_content. '
+      + 'Status checks do not enter the search counts or logs. '
       + 'The Everything usage overview counts only everything_find and everything_content, not other search tools. '
       + 'everything_usage is not counted.',
   )
@@ -489,7 +480,7 @@ export function apply(ctx, config) {
     everythingSettings: readEverythingSettings(),
   })
 
-  // Observe the other search-related tools around their dispatch. Own tools are
+  // Observe the three built-in search tools around their dispatch. Own tools are
   // recorded inside `tracked` below; skipping them here avoids double counts.
   // The wrapper only times next(); the tool result and errors are untouched.
   ctx.on('tools/execute', async (exec, next) => {
@@ -540,19 +531,7 @@ export function apply(ctx, config) {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'everything_find',
-    description:
-      'Find files and folders anywhere on this machine by name, path, extension, size, date, or attributes. '
-      + 'Reach for this first whenever you need to locate a file: do not recurse with glob, Get-ChildItem, os.walk '
-      + 'or a directory listing to find one. Recursion only sees directories you already guessed, and it is slow. '
-      + 'Everything keeps an NTFS index of every file, so this answers in milliseconds without walking directories — '
-      + 'it is the fastest way to locate something whose location you do not know, and it reaches every drive at once. '
-      + 'An empty result is evidence too: it means the name is absent from the indexed volumes, so report the scope '
-      + 'you searched and the count rather than concluding from a single directory. '
-      + 'The query language goes far beyond filenames: '
-      + '"ext:docx;xlsx report" for Office files, "dm:today" or "dm:2026-11" for dated changes, '
-      + '"size:>100mb" for large files, "dupe:size" to find files sharing a size, "/ad" for folders only, '
-      + '"!ext:tmp" to exclude noise, "parent:E:\\JX" for direct children. '
-      + 'Use everything_content instead to find Word, PDF and Excel documents that mention some text — grep cannot read those formats.',
+    description: '按名字查找文件，无视文件路径。',
     parameters: {
       query: {
         type: 'string',
@@ -614,14 +593,7 @@ export function apply(ctx, config) {
 
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'everything_content',
-    description:
-      'Find which documents contain the given text — including Word, PDF and Excel files that grep cannot read. '
-      + 'Use this instead of grep when the text may be inside a document rather than a plain-text file: '
-      + 'grep only scans plain text, while everything_content queries Everything\'s content index, '
-      + 'which extracts document text through Windows IFilters, across every indexed drive. '
-      + 'Typical uses: which report mentions a project name, which spreadsheet contains an account number, '
-      + 'which contract mentions a clause. Returns matching file paths, not matching lines: use read to inspect a hit. '
-      + 'Add path and extensions to narrow the search and keep it fast.',
+    description: '检索文字所在的文件，无视文件类型。',
     parameters: {
       query: {
         type: 'string',
@@ -722,8 +694,7 @@ export function apply(ctx, config) {
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'everything_usage',
     description:
-      'Report local usage statistics for search-related tools: everything_find, everything_content, and the other '
-      + 'active search tools in this DSH installation such as glob, grep, web_search and search_context. '
+      'Report local usage statistics for five search tools: everything_find, everything_content, glob, grep and web_search. '
       + 'Returns an Everything-only last-7-day usage overview, call counts, shares and hit rates by tool, '
       + 'with-results/empty/incomplete counts by Everything search type, '
       + 'returned file counts, cumulative hit counts and average durations by returned file type, status checks, '

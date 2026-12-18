@@ -26,7 +26,7 @@ Everything's index already covers the disk and answers in milliseconds. Searchin
 
 `everything_content` answers only which files contain the text; it returns no line numbers. Use it instead of `grep` when the text may be inside a document: `grep` only scans plain text, while `everything_content` searches the document text extracted into Everything's content index through Windows IFilters. To see matching lines in a plain-text file, use `grep`; to inspect a hit, use `read`.
 
-`everything_usage` is read-only. It counts the two Everything search tools above and other active search-related tools (such as `glob`, `grep`, `web_search` and `search_context`); `everything_status` is not counted in search statistics, and `everything_usage` does not count itself. The totals accumulate locally and are never added to the conversation context automatically.
+`everything_usage` is read-only. It counts exactly five search tools: `glob`, `grep`, `web_search`, `everything_find` and `everything_content`. The overview counts only Everything's own two search tools. `glob`, `grep` and `web_search` appear only while they are available in DSH. `everything_status` is not counted in search statistics, and `everything_usage` does not count itself. The totals accumulate locally and are never added to the conversation context automatically.
 
 ## Install
 
@@ -70,16 +70,16 @@ The plugin records search calls locally so you can look back at which searches a
 
 The Settings page has four sections:
 
-- **Everything usage overview**: sums **only Everything's own two search tools** (`everything_find` and `everything_content`) over the **last 7 local calendar days** (including today): calls, calls with results, empty calls and average duration. Other search tools and older calls do not appear in these four cards.
+- **Everything usage overview**: sums **only Everything's own two search tools** (`everything_find` and `everything_content`) over the **last 7 local calendar days** (including today): calls, calls with results, empty calls and average duration. Other tools and older calls do not appear in these four cards.
 - **Everything settings**: a read-only view of the indexed volumes, content-indexing state, indexed file types, included folders and excluded folders from `%APPDATA%\Everything\Everything.ini`, read directly from that file.
-- **Search statistics**: one row per search-related tool currently available in DSH, with **tool name, description, call share and hit rate**. Rows come from the live registry, so adding or removing search tools changes the row count automatically. Tools with no calls are listed with `0.0%` / `—`.
+- **Search statistics**: lists the currently available tools from a fixed five-tool set — `glob`, `grep`, `web_search`, `everything_content`, `everything_find` — with **tool name, description, call share and hit rate**. The first three follow the live DSH registry and are omitted when not registered; the two Everything search tools are always listed. Tools with no calls are listed with `0.0%` / `—`.
 - **Search log**: the 20 most recent search calls (newest first), with time, tool, outcome and duration, plus each call's keyword (at most 120 characters), path and filters (at most 240 characters), returned count and hit file types. **Full result paths and file content are not stored.**
 
 How to read the numbers:
 
 - Call share = calls to that tool ÷ all calls to the currently listed search tools. Hit rate = calls with results ÷ calls to that tool. With zero calls the hit rate is shown as `—`.
-- Search calls cover `everything_find`, `everything_content` and other active search-related tools such as `glob`, `grep`, `web_search` and `search_context`. `everything_status` is not counted as a search; `everything_usage` does not count itself.
-- The Everything usage overview counts only `everything_find` and `everything_content`. Other search tools still appear in Search statistics and the Search log, but they do not enter its four cards or its average duration.
+- Search calls cover exactly five tools: `glob`, `grep`, `web_search`, `everything_find` and `everything_content`. No other tool is counted. `everything_status` is not counted as a search; `everything_usage` does not count itself.
+- The Everything usage overview counts only `everything_find` and `everything_content`. The other three tools still appear in Search statistics and the Search log, but they do not enter its four cards or its average duration.
 - A search outcome is with results, empty, incomplete or legacy unclassified. Legacy records only count toward the number of calls and are not force-classified; records left by 1.3.0 and earlier migrate this way.
 - Hit counts are results **actually returned** by the tool, bounded by `maxResults`, `limit` and similar caps. They are not all matching entries in the index. The extensions of returned files are counted into that call's hit file types; one call can list several types. A returned file with no extension is recorded as **no extension**.
 - The Everything usage overview average duration = summed duration of Everything's own search calls over those 7 days ÷ those calls (rounded). The record is aggregated locally per day, so call count is not a measure of how useful the Agent found a result, and it says nothing about other search tools.

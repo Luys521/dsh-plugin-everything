@@ -761,6 +761,7 @@ export function createUsageStore({
         descriptors.push({ name, description: '' })
       }
     }
+    const listed = new Set(descriptors.map((item) => item.name))
     const searchCalls = descriptors.reduce(
       (sum, item) => sum + (current.searchTools[item.name]?.calls ?? 0), 0)
     const tools = descriptors.map((item) => {
@@ -797,7 +798,7 @@ export function createUsageStore({
         ...decorateSearch(week),
       },
       searchTools: tools,
-      recent: current.recent.map(cloneRecent),
+      recent: current.recent.filter((entry) => listed.has(entry.tool)).map(cloneRecent),
     }
   }
 

@@ -190,6 +190,12 @@ try {
     return { isError: false, value: { content: [] } }
   })
   assert.equal(unrelatedCalled, true)
+  let excludedSearchCalled = false
+  await executeHandler({ name: 'search_context', arguments: { query: '上下文' } }, async () => {
+    excludedSearchCalled = true
+    return { isError: false, value: { content: [{ type: 'text', text: 'found' }] } }
+  })
+  assert.equal(excludedSearchCalled, true)
 
   const response = await route.fetch(new Request('http://127.0.0.1/api/dsh-plugin-everything/usage'))
   assert.equal(response.status, 200)
@@ -221,16 +227,15 @@ try {
   assert.equal(payload.overview7d.incompleteCalls, 1)
   assert.equal(payload.overview7d.results, 3)
 
-  // The rows follow the live registry and keep the approved order; non-search
-  // tools are absent. Zero-call tools remain visible; callShare is a share of
-  // the listed search-tool calls.
+  // Only the five allowlisted tools are listed, in the approved order. Tools
+  // from the live registry that are not on the list are ignored; zero-call
+  // tools remain visible. callShare is a share of the five listed tools.
   assert.deepEqual(payload.searchTools.map((item) => item.name), [
     'glob',
     'grep',
     'web_search',
     'everything_content',
     'everything_find',
-    'search_context',
   ])
   const row = (toolName) => payload.searchTools.find((item) => item.name === toolName)
   assert.equal(row('glob').calls, 1)
@@ -302,7 +307,7 @@ try {
   assert.match(renderedTool, /- glob \(按文件名或路径查找\): 1 calls, 1 with results/)
   assert.match(renderedTool, /Recent search calls \(newest first, 4 shown\)/)
   assert.match(renderedTool, /web_search hit/)
-  assert.match(renderedTool, /everything_status is not counted|status checks do not enter the search counts/)
+  assert.match(renderedTool, /Status checks do not enter the search counts/)
 
   for (const dispose of disposers) dispose()
 
@@ -405,9 +410,9 @@ try {
   assert.match(loaded, /glob 按文件名或路径查找 25\.0% 100\.0%/)
   assert.match(loaded, /grep 按正则搜索文件内容 0\.0% —/)
   assert.match(loaded, /web_search 联网搜索 25\.0% 100\.0%/)
-  assert.match(loaded, /everything_content 用 Everything 按文字搜索 0\.0% —/)
-  assert.match(loaded, /everything_find 用 Everything 按文件名或路径查找 50\.0% 50\.0%/)
-  assert.match(loaded, /search_context 检索压缩后的会话记录 0\.0% —/)
+  assert.match(loaded, /everything_content 检索文字所在的文件，无视文件类型 0\.0% —/)
+  assert.match(loaded, /everything_find 按名字查找文件，无视文件路径 50\.0% 50\.0%/)
+  assert.doesNotMatch(loaded, /search_context/)
   assert.match(loaded, /搜索日志/)
   assert.match(loaded, /最近 20 条/)
   assert.match(loaded, /时间 搜索工具 结果 耗时/)
@@ -460,7 +465,7 @@ try {
   assert.match(emptyText, /还没有搜索调用记录/)
   assert.match(emptyText, /工具名称 功能描述 调用率 命中率/)
   assert.match(emptyText, /glob 按文件名或路径查找 0\.0% —/)
-  assert.match(emptyText, /search_context 检索压缩后的会话记录 0\.0% —/)
+  assert.doesNotMatch(emptyText, /search_context/)
 
   const legacySnapshot = {
     ...emptySnapshot,
@@ -476,7 +481,7 @@ try {
   stateQueue = [legacySnapshot, null, false, 0]
   const legacyText = text(registered.component({ t }))
   assert.match(legacyText, /everything_find 未记录/)
-  assert.match(legacyText, /everything_find 用 Everything 按文件名或路径查找 100\.0% 0\.0%/)
+  assert.match(legacyText, /everything_find 按名字查找文件，无视文件路径 100\.0% 0\.0%/)
   assert.match(legacyText, /平均耗时 90 ms/)
   assert.doesNotMatch(legacyText, /成功|失败/)
 
