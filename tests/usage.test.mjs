@@ -13,7 +13,7 @@ import {
   RECENT_LIMIT,
   SEARCH_KINDS,
   TRACKED_TOOLS,
-} from '../usage.js'
+} from '../src/usage.js'
 
 const dir = await mkdtemp(join(tmpdir(), 'dsh-usage-test-'))
 

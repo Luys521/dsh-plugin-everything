@@ -170,11 +170,14 @@ This plugin contains no Everything code or binaries. It calls the Everything and
 
 ```sh
 npm install
-npm run check        # syntax, manifest, host range, usage and Settings tests
+npm run check        # syntax, manifest, host range and tests
+npm test             # usage store and Settings wiring tests
 npm run check:peers  # engines.dsh against the @deepseek-ai/dsh dist-tags
 ```
 
-There is no build step: `index.js`, `usage.js` and `client.js` are shipped artifacts. DSH loads the host entry as ESM, and the Web client loads `client.js` through `window.__ModuleLoader__`.
+There is no build step. `index.js` is the thin ESM entry DSH loads; the implementation lives under `src/`: `plugin.js` (tool and route wiring), `es.js` (ES invocation and result parsing), `usage.js` (local store), `usage-format.js` (report text and output schema), `search-tools.js` (five-tool allowlist), and `everything-settings.js` (read-only Everything.ini projection). `client.js` is the Web client entry loaded through `window.__ModuleLoader__`.
+
+Tests live in `tests/`. See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and data flow.
 
 ## License
 

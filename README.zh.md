@@ -171,10 +171,13 @@ DSH 与插件管理器先读 `engines.dsh`，以这一个范围决定是否允�
 ```sh
 npm install
 npm run check        # 语法 + 清单 + 宿主范围 + 统计与设置页测试
+npm test             # 使用记录与设置页测试
 npm run check:peers  # 用 @deepseek-ai/dsh 的 dist-tags 校验 engines.dsh
 ```
 
-插件没有构建步骤：`index.js`、`usage.js` 和 `client.js` 都是发布产物。宿主入口由 DSH 以 ESM 加载，`client.js` 由 Web 客户端的 `window.__ModuleLoader__` 加载。
+插件没有构建步骤。`index.js` 是 DSH 加载的薄 ESM 入口，实现放在 `src/` 下：`plugin.js`（工具与路由接线）、`es.js`（ES 调用与结果解析）、`usage.js`（本地使用记录）、`usage-format.js`（报告文本与输出 schema）、`search-tools.js`（五工具白名单）、`everything-settings.js`（Everything.ini 只读投影）。`client.js` 是 Web 客户端入口，通过 `window.__ModuleLoader__` 加载。
+
+测试位于 `tests/`。开发约定见 [CONTRIBUTING.md](CONTRIBUTING.md)，模块边界与数据流见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 许可
 

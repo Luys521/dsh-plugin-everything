@@ -1,8 +1,9 @@
 /**
  * Type surface for `dsh-plugin-everything`.
  *
- * The plugin ships as plain ESM (`index.js`); these declarations exist so a
- * host or an editor can see the config keys without resolving the source.
+ * The plugin ships as plain ESM (`index.js`, re-exporting `src/plugin.js`);
+ * these declarations let a host or editor see the config keys without
+ * resolving the source.
  */
 
 /** Values accepted under the plugin's `config` in `cordis.patch.yml`. */

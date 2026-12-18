@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Reorganized the host implementation under `src/`: a thin `index.js` entry, with separate modules for ES invocation, the search-tool allowlist, usage formatting, usage storage, settings projection, and plugin wiring. No behavior change.
+- Moved the two test files to `tests/` and switched `npm test` to Node's built-in test runner.
+- Added repository conventions and developer documentation: `.editorconfig`, `CONTRIBUTING.md`, and `docs/ARCHITECTURE.md`.
+
 ## 1.3.2 — 2026-12-18
 
 ### Changed

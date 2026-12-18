@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { apply, inject, name } from '../index.js'
-import { everythingSettingsFromValues, parseEverythingIni } from '../everything-settings.js'
-import { createUsageStore } from '../usage.js'
+import { everythingSettingsFromValues, parseEverythingIni } from '../src/everything-settings.js'
+import { createUsageStore } from '../src/usage.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dir = await mkdtemp(join(tmpdir(), 'dsh-everything-ui-test-'))
@@ -73,7 +73,7 @@ try {
   assert.equal(pkg.exports?.['./client'], './client.js')
   assert.equal(pkg.dsh?.client?.platform, 'web')
   assert.ok(pkg.files?.includes('client.js'))
-  assert.ok(pkg.files?.includes('everything-settings.js'))
+  assert.ok(pkg.files?.includes('src'))
 
   const appData = join(dir, 'appdata')
   await mkdir(join(appData, 'Everything'), { recursive: true })

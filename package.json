@@ -26,8 +26,7 @@
   },
   "files": [
     "index.js",
-    "usage.js",
-    "everything-settings.js",
+    "src",
     "client.js",
     "index.d.ts",
     "cordis.patch.yml",
@@ -37,8 +36,8 @@
     "README.zh.md"
   ],
   "scripts": {
-    "check": "node scripts/check.mjs && node scripts/test-usage.mjs && node scripts/test-ui.mjs && node scripts/check-peers.mjs",
-    "test": "node scripts/test-usage.mjs && node scripts/test-ui.mjs",
+    "check": "node scripts/check.mjs && npm test && node scripts/check-peers.mjs",
+    "test": "node --test tests/usage.test.mjs tests/ui.test.mjs",
     "check:peers": "node scripts/check-peers.mjs"
   },
   "keywords": [

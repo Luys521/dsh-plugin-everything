@@ -22,9 +22,18 @@ const readJson = async (rel) => JSON.parse(await readFile(join(root, rel), 'utf8
 
 // 1. Syntax. `node --check` treats a bare .js as CommonJS on older Node lines,
 //    so check a .mjs copy instead and delete it afterwards.
-for (const file of ['index.js', 'usage.js', 'everything-settings.js', 'client.js']) {
+const hostFiles = [
+  'src/plugin.js',
+  'src/es.js',
+  'src/search-tools.js',
+  'src/usage-format.js',
+  'src/usage.js',
+  'src/everything-settings.js',
+]
+
+for (const file of ['index.js', 'client.js', ...hostFiles]) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-check-'))
-  const copy = join(dir, file.replace(/\.js$/, '.mjs'))
+  const copy = join(dir, file.replaceAll('/', '-').replace(/\.js$/, '.mjs'))
   try {
     await copyFile(join(root, file), copy)
     const { status, stderr } = spawnSync(process.execPath, ['--check', copy], { encoding: 'utf8' })
@@ -38,8 +47,7 @@ for (const file of ['index.js', 'usage.js', 'everything-settings.js', 'client.js
 const pkg = await readJson('package.json')
 for (const rel of [
   'index.js',
-  'usage.js',
-  'everything-settings.js',
+  ...hostFiles,
   'client.js',
   'index.d.ts',
   'cordis.patch.yml',
@@ -64,11 +72,13 @@ if (pkg.dsh?.bundle?.patch !== './cordis.patch.yml') fail('dsh.bundle.patch shou
 if (!(await exists(pkg.dsh?.bundle?.patch ?? ''))) fail('dsh.bundle.patch points at a missing file')
 if (pkg.dsh?.client?.platform !== 'web') fail('dsh.client.platform should be web')
 if (!pkg.files?.includes('index.js')) fail('files should include index.js')
-if (!pkg.files?.includes('usage.js')) fail('files should include usage.js')
-if (!pkg.files?.includes('everything-settings.js')) fail('files should include everything-settings.js')
+if (!pkg.files?.includes('src')) fail('files should include src')
 if (!pkg.files?.includes('client.js')) fail('files should include client.js')
 if (!pkg.files?.includes('index.d.ts')) fail('files should include index.d.ts')
 if (!pkg.files?.includes('README.zh.md')) fail('files should include README.zh.md')
+for (const legacy of ['usage.js', 'everything-settings.js']) {
+  if (await exists(legacy)) fail(`legacy root module should live under src/: ${legacy}`)
+}
 if (!pkg.engines?.dsh) fail('engines.dsh should declare the supported DSH range')
 if (!pkg.peerDependencies?.['@deepseek-ai/dsh-tools']) fail('peerDependencies should declare @deepseek-ai/dsh-tools')
 if (pkg.peerDependencies?.['@deepseek-ai/dsh-tools'] !== pkg.engines?.dsh) {
