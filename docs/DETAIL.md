@@ -9,7 +9,7 @@
 | 工具 | 作用 |
 |---|---|
 | `everything_find` | 按文件名 / 路径查找文件与文件夹 |
-| `everything_content` | 搜索文件正文，经系统 IFilter 也能读 Word、PDF 的文字 |
+| `everything_content` | 搜索文档正文：走 Everything 内容索引与系统 IFilter，能读 `grep` 读不了的 Word、PDF、Excel 等文档内部文字 |
 | `everything_status` | 检查索引是否可达、索引了多少条目 |
 | `everything_usage` | 查看本机搜索工具的调用统计：最近 7 天 Everything使用概览、各工具的调用率与命中率、Everything设定、最近 20 条搜索日志 |
 
@@ -18,14 +18,14 @@
 | 需求 | 工具 |
 |---|---|
 | 找文件名或路径 | `everything_find` |
-| 找文件里**有没有**某个词（不关心行内容） | `everything_content` |
-| 找文件里的**具体行** | `grep` |
-| 读整个文件 | `read` |
+| 找文件里**有没有**某个词，尤其是 Word、PDF、Excel 等文档 | `everything_content` |
+| 在纯文本文件里找**具体行** | `grep` |
+| 读整个文件或查看命中文件的内容 | `read` |
 | 查看本插件被调用了多少次、结果如何、命中了什么类型的文件与耗时 | `everything_usage` |
 
 - **定位文件一律用 `everything_find`**，不要用 `glob`、`Get-ChildItem`、`os.walk` 或任何目录递归去找文件。递归只能看到你已经猜到的目录，而且慢。
-- **`everything_content` 只回答「哪个文件里有」，不返回行号。** 需要行内容还是要 `grep`。
-- **`everything_content` 能读 docx / pdf / xlsx 的内部文字**，纯文本搜索工具读不了这些容器格式，搜配表时用它。
+- **`grep` 只扫纯文本，`everything_content` 能搜文档正文。** 要找的词可能藏在 docx / pdf / xlsx 等格式里时用 `everything_content`：它走 Everything 的内容索引和系统 IFilter，提取文档内部文字；`grep` 读不了这些文档。
+- **`everything_content` 只回答「哪个文件里有」，不返回行号。** 需要看具体行内容，用 `read` 打开命中的文件；纯文本文件要按行匹配就用 `grep`。
 
 ## 查看调用统计
 

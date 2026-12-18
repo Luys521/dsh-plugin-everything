@@ -20,11 +20,11 @@ Everything 的索引覆盖整个磁盘，毫秒级返回。搜索从「遍历猜
 | 工具 | 作用 | 何时用 |
 |---|---|---|
 | `everything_find` | 按文件名、路径、扩展名、大小、日期、属性查找文件与文件夹 | 需要定位某个文件时优先用它，不要递归目录 |
-| `everything_content` | 搜索文件正文；经系统 IFilter 可读 Word、PDF、Excel 的文字，无对应 IFilter 则按纯文本兜底 | 需要知道「哪个文件里有这个词」，不关心行号 |
+| `everything_content` | 搜索文档正文：走 Everything 内容索引与 Windows IFilter，能读 `grep` 读不了的 Word、PDF、Excel 等文档内部文字；没有对应 IFilter 时按纯文本兜底 | 要找的文本可能在文档里而不是纯文本文件中，或想看哪个文档提到这个词 |
 | `everything_status` | 检查索引是否可达、索引了多少条目 | 前两个工具报错时先跑它 |
 | `everything_usage` | 查看本机搜索工具的调用统计：最近 7 天 Everything使用概览、各工具的调用率与命中率、Everything设定、最近 20 条搜索日志 | 用户问到使用情况，或排查这个插件时 |
 
-`everything_content` 只回答「哪个文件包含」，不返回行号；需要匹配的具体行，仍要用 `grep` 或 `read`。
+`everything_content` 只回答「哪个文件包含」，不返回行号。要找的文本可能在文档里时，应该用它而不是 `grep`：`grep` 只扫纯文本，`everything_content` 搜索 Everything 内容索引中经 IFilter 提取的文档正文。需要匹配的具体行，用 `grep`（纯文本）或 `read`（打开命中的文件）。
 
 `everything_usage` 是只读工具，统计上面两个 Everything 搜索工具及当前可用的其他搜索相关工具（如 `glob`、`grep`、`web_search`、`search_context`）；其中概览只统计 Everything 自己的两个搜索工具。`everything_status` 不计入搜索统计，`everything_usage` 不统计自己。统计在本地长期累计，不进入对话上下文。
 

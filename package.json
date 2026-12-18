@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-everything",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Search the local machine through the Everything index: instant filename lookup and content search over the indexed volumes.",
   "repository": {
     "type": "git",

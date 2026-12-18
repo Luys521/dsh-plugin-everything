@@ -552,7 +552,7 @@ export function apply(ctx, config) {
       + '"ext:docx;xlsx report" for Office files, "dm:today" or "dm:2026-11" for dated changes, '
       + '"size:>100mb" for large files, "dupe:size" to find files sharing a size, "/ad" for folders only, '
       + '"!ext:tmp" to exclude noise, "parent:E:\\JX" for direct children. '
-      + 'Use everything_content instead when you need to match text inside files.',
+      + 'Use everything_content instead to find Word, PDF and Excel documents that mention some text — grep cannot read those formats.',
     parameters: {
       query: {
         type: 'string',
@@ -615,15 +615,13 @@ export function apply(ctx, config) {
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'everything_content',
     description:
-      'Find which files contain given text, across a folder or the whole machine and across every drive. '
-      + 'Unlike a plain text search, Everything routes each file through the system IFilters, so it reads inside '
-      + 'Word documents, PDFs, Excel sheets and other container formats that a byte-level search cannot open. '
-      + 'Typical uses: which report mentions a project name, which spreadsheets contain an account number, '
-      + 'which contracts mention a clause, which document has a person\'s name. '
-      + 'It answers which files contain the text, not where inside them, so follow up with a line search when you need '
-      + 'the matching lines themselves. It also reads container formats a byte-level search cannot open, which a plain '
-      + 'text search will miss entirely. '
-      + 'Narrow the search with path, extensions, or a size or date filter to keep it fast.',
+      'Find which documents contain the given text — including Word, PDF and Excel files that grep cannot read. '
+      + 'Use this instead of grep when the text may be inside a document rather than a plain-text file: '
+      + 'grep only scans plain text, while everything_content queries Everything\'s content index, '
+      + 'which extracts document text through Windows IFilters, across every indexed drive. '
+      + 'Typical uses: which report mentions a project name, which spreadsheet contains an account number, '
+      + 'which contract mentions a clause. Returns matching file paths, not matching lines: use read to inspect a hit. '
+      + 'Add path and extensions to narrow the search and keep it fast.',
     parameters: {
       query: {
         type: 'string',
@@ -634,7 +632,7 @@ export function apply(ctx, config) {
       },
       path: {
         type: 'string',
-        description: 'Folder to search within. Strongly recommended; narrows the scan before any file is opened.',
+        description: 'Folder to search within. Strongly recommended: it narrows the results and keeps the search fast.',
       },
       extensions: {
         type: 'string',

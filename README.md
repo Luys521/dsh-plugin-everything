@@ -20,11 +20,11 @@ Everything's index already covers the disk and answers in milliseconds. Searchin
 | Tool | What it does | When to use |
 |---|---|---|
 | `everything_find` | Finds files and folders by name, path, extension, size, date, or attributes | First choice whenever a file must be located — do not recurse |
-| `everything_content` | Searches file bodies; reads inside Word, PDF and Excel through the system IFilters, falling back to plain text when no IFilter exists | When you need to know *which file* mentions something, not the matching lines |
+| `everything_content` | Searches document bodies through Everything's content index and Windows IFilters — including Word, PDF and Excel formats that `grep` cannot read; falls back to plain text when no IFilter exists | When the text may be inside a document rather than a plain-text file, or you need to know *which document* mentions it |
 | `everything_status` | Reports whether the index is reachable and how many entries it holds | Run it first when either tool above fails |
 | `everything_usage` | Reports local search statistics: a last-7-days overview, call and hit rates per search tool, current Everything settings, and the 20 most recent search calls | When the user asks about usage, or when diagnosing this plugin |
 
-`everything_content` answers only which files contain the text; it returns no line numbers. To see the matching lines, follow up with `grep` or `read`.
+`everything_content` answers only which files contain the text; it returns no line numbers. Use it instead of `grep` when the text may be inside a document: `grep` only scans plain text, while `everything_content` searches the document text extracted into Everything's content index through Windows IFilters. To see matching lines in a plain-text file, use `grep`; to inspect a hit, use `read`.
 
 `everything_usage` is read-only. It counts the two Everything search tools above and other active search-related tools (such as `glob`, `grep`, `web_search` and `search_context`); `everything_status` is not counted in search statistics, and `everything_usage` does not count itself. The totals accumulate locally and are never added to the conversation context automatically.
 
